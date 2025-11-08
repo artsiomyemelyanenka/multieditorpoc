@@ -3,8 +3,7 @@ import './App.css'
 import { useSocket } from './hooks/useSocket';
 
 function App() {
-  const socket = useSocket();
-  console.log(socket);
+  const _socket = useSocket();
   return (
     <>
     <h1>Editor</h1>

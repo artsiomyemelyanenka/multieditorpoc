@@ -1,12 +1,23 @@
-
+import { useMemo } from 'react';
+import { uniqueNamesGenerator, adjectives, colors, animals } from 'unique-names-generator';
 import './App.css'
-import { useSocket } from './hooks/useSocket';
+import { useEditorServer } from './hooks/useEditorServer';
+import { DocumentCanvas } from './editor/DocumentCanvas';
 
 function App() {
-  const _socket = useSocket();
+  const userName = useMemo(() => uniqueNamesGenerator({
+    dictionaries: [adjectives, colors, animals],
+    separator: '-',
+    style: 'lowerCase'
+  }), []);
+  const {drawer, version} = useEditorServer(userName);
+
+
   return (
     <>
     <h1>Editor</h1>
+    <p>Your name: {userName}</p>
+    <DocumentCanvas drawer={drawer} version={version} width={800} height={600} />  
     </>
   )
 }

@@ -1,6 +1,6 @@
 import type { Overlay } from "../../model/Overlay";
 import type { ServerConnector } from "../ServerConnector";
-import type { EditModeListener } from "./EditModeListener";
+import type { EditModeListener, EditModeResult } from "./EditModeListener";
 
 const defaultShapeSize = {
     width: 100,
@@ -14,12 +14,18 @@ export class AddShapeMode implements EditModeListener {
         this.serverConnector = serverConnector;
     }
 
-    onClick(x: number, y: number): Overlay[] | null {
-        console.log(`add shape at ${x}, ${y}`);
-        return null;
+    onClick(x: number, y: number): EditModeResult {
+        this.serverConnector.sendCommand('addShape', {
+            x: x.toString(),
+            y: y.toString(),
+            width: defaultShapeSize.width.toString(),
+            height: defaultShapeSize.height.toString(),
+        });
+        this.serverConnector.updateOverlay([]);
+        return { overlays: null, exitState: true };
     }
 
-    onMouseMove(x: number, y: number): Overlay[] | null {
+    onMouseMove(x: number, y: number): EditModeResult {
         const shapeOverlay: Overlay = {
             type: 'placeholder',
             params: {
@@ -30,11 +36,11 @@ export class AddShapeMode implements EditModeListener {
             }
         }
         this.serverConnector.updateOverlay([shapeOverlay]);
-        return [shapeOverlay];
+        return { overlays: [shapeOverlay], exitState: false };
     }
  
-    onMouseLeave(): Overlay[] | null {
+    onMouseLeave(): EditModeResult {
         this.serverConnector.updateOverlay([]);
-        return null;
+        return { overlays: null, exitState: false };
     }
 }

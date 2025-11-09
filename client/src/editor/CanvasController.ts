@@ -3,7 +3,7 @@ import type { Overlay } from "../model/Overlay";
 import type { CanvasListener } from "./CanvasListener";
 import { AddShapeMode } from "./modes/AddShape";
 import { DefaultMode } from "./modes/DefaultMode";
-import type { EditModeListener } from "./modes/EditModeListener";
+import type { EditModeListener, EditModeResult } from "./modes/EditModeListener";
 import type { ServerConnector } from "./ServerConnector";
 import type { IShapeController } from "./shapes/IShapeController";
 import { RectangleController } from "./shapes/RectangleController";
@@ -33,25 +33,28 @@ export class CanvasController implements CanvasListener {
     }
 
     onMouseLeave() {
-        const newLocalOverlays = this.currentMode.onMouseLeave();
-        this.updateLocalOverlays(newLocalOverlays);
+        const result = this.currentMode.onMouseLeave();
+        this.processModeUpdate(result);
     }
     
     onMouseMove(x: number, y: number): void {
-        const newLocalOverlays = this.currentMode.onMouseMove(x, y);
-        this.updateLocalOverlays(newLocalOverlays);
+        const result = this.currentMode.onMouseMove(x, y);
+        this.processModeUpdate(result);
     }
     
-    onClick(_x: number, _y: number): void {
-        const newLocalOverlays = this.currentMode.onClick(_x, _y);
-        this.updateLocalOverlays(newLocalOverlays);
+    onClick(x: number, y: number): void {
+        const result = this.currentMode.onClick(x, y);
+        this.processModeUpdate(result);
     }
 
-    private updateLocalOverlays(newLocalOverlays: Overlay[] | null): void {
-        if (newLocalOverlays !== this.localOverlays) {
-            this.localOverlays = newLocalOverlays;
+    private processModeUpdate(result: EditModeResult): void {
+        if (result.overlays !== this.localOverlays) {
+            this.localOverlays = result.overlays;
             this.version++;
             this.forceLocalVersionUpdate(this.version);
+        }
+        if (result.exitState) {
+            this.setMode("default");
         }
     }
 

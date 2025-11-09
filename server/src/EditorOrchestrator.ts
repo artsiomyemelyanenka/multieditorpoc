@@ -2,21 +2,23 @@ import { Server, Socket } from 'socket.io';
 import throttle from 'lodash.throttle';
 import type { EditingDocument } from './model/EditingDocument.js';
 import type { Overlay } from './model/Overlay.js';
+import type { Command } from './model/Command.js';
+import { DocumentVersioned } from './DocumentVersioned.js';
 
 export class EditorOrchestrator {
 
-    private doc: EditingDocument;
     private overlays: Record<string, Overlay[]> = {};
     private throttledBroadcastOverlays: () => void;
-
+    private doc: DocumentVersioned;
 
     constructor(private io: Server) {
-        this.doc = {
+        this.doc = new DocumentVersioned({
             components: [
-              { x: 10, y: 10, width: 100, height: 50 },
-              { x: 150, y: 20, width: 80, height: 80 },
+                { x: 10, y: 10, width: 100, height: 50 },
+                { x: 150, y: 20, width: 80, height: 80 },
             ]
-          }
+        });
+
         this.throttledBroadcastOverlays = throttle(() => this.broadcastOverlays(), 200);
     }
 
@@ -31,18 +33,21 @@ export class EditorOrchestrator {
         console.log(`a user connected: ${userName}`);
         setTimeout(() => {
             console.log(`emitting document to ${userName}`);
-            socket.emit('document', this.doc);
+            socket.emit('document', this.doc.getCurrentVersion());
         }, 1000);
         socket.on('disconnect', () => {
-          console.log(`user disconnected: ${userName}`);
-          delete this.overlays[userName];
-          this.throttledBroadcastOverlays();
+            console.log(`user disconnected: ${userName}`);
+            delete this.overlays[userName];
+            this.throttledBroadcastOverlays();
         });
-      
         socket.on('updateOverlays', (overlays: Overlay[]) => {
-            console.log(`received overlays from ${userName}.`);
             this.setOverlays(userName, overlays);
         });
+        socket.on('command', (c: Command) => {
+            this.doc.addCommand(c);
+            this.io.emit("document", this.doc.getCurrentVersion());
+            console.log(`received command from ${userName}: ${c.cmd}`);
+        })
     }
 
     private setOverlays(userName: string, overlays: Overlay[]) {
@@ -57,4 +62,5 @@ export class EditorOrchestrator {
         const allOverlays = Object.values(this.overlays).flat();
         this.io.emit('overlays', allOverlays);
     }
+
 }

@@ -1,6 +1,5 @@
-import type { Overlay } from "../../model/Overlay";
 import type { ServerConnector } from "../ServerConnector";
-import type { EditModeListener } from "./EditModeListener";
+import type { EditModeListener, EditModeResult } from "./EditModeListener";
 
 export class DefaultMode implements EditModeListener {
     private userName: string;
@@ -10,12 +9,12 @@ export class DefaultMode implements EditModeListener {
         this.serverConnector = serverConnector;
         this.userName = userName;
     }
-    onMouseLeave() {
+    onMouseLeave(): EditModeResult {
         this.serverConnector.updateOverlay([]);
-        return null;
+        return { overlays: null, exitState: false };
     }
     
-    onMouseMove(x: number, y: number): Overlay[] | null {
+    onMouseMove(x: number, y: number): EditModeResult {
         this.serverConnector.updateOverlay([{
             type: 'cursor',
             params: {
@@ -24,11 +23,11 @@ export class DefaultMode implements EditModeListener {
                 caption: this.userName
             }
         }]);
-        return null;
+        return { overlays: null, exitState: false };
     }
     
-    onClick(_x: number, _y: number): Overlay[] | null {
+    onClick(_x: number, _y: number): EditModeResult {
         console.log(`clicked at ${_x}, ${_y}`);
-        return null;
+        return { overlays: null, exitState: false };
     }
 }

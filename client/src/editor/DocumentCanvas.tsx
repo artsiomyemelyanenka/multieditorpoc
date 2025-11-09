@@ -51,14 +51,8 @@ export function DocumentCanvas({
     const ctx = ctxRef.current;
     if (!ctx) return;
 
-    // Clear the canvas
     ctx.clearRect(0, 0, width, height);
     drawer(ctx);
-    // if (! canvasControllerRef.current) {
-    //   canvasControllerRef.current = new CanvasController();
-    //   canvasControllerRef.current.setDocument(document);
-    // }
-    // canvasControllerRef.current.draw(ctx);
   }, [version, drawer, width, height]);
 
   // Handle mouse move events
@@ -77,6 +71,22 @@ export function DocumentCanvas({
     listener.onMouseMove(x, y);
   }
 
+  // Handle mouse click events
+  function handleClick(event: React.MouseEvent<HTMLCanvasElement>) {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (!listener) return;
+
+    const rect = canvas.getBoundingClientRect();
+    
+    // Calculate coordinates relative to canvas (logical coordinates)
+    // Since the context is scaled by DPI, we use the CSS size for coordinate conversion
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    listener.onClick(x, y);
+  }
+
   // Handle mouse leave events
   function handleMouseLeave() {
     if (!listener) return;
@@ -87,6 +97,7 @@ export function DocumentCanvas({
     <canvas
       ref={canvasRef}
       onMouseMove={handleMouseMove}
+      onClick={handleClick}
       onMouseLeave={handleMouseLeave}
       style={{
         border: '1px solid #ccc',

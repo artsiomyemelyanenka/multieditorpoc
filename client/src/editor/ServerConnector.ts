@@ -11,4 +11,10 @@ export class ServerConnector {
     public updateOverlay(overlays: Overlay[]) {
         this.socket.emit('updateOverlays', overlays);
     }
+    public sendCommand(cmd: string, params: Record<string, string>) {
+        this.socket.emit('command', {
+            cmd,
+            params,
+        });
+    }
 }

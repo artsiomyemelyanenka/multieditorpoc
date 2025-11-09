@@ -10,13 +10,14 @@ function App() {
     separator: '-',
     style: 'lowerCase'
   }), []);
-  const {drawer, version, listener} = useEditorServer(userName);
+  const {drawer, version, listener, setMode} = useEditorServer(userName);
 
 
   return (
     <>
     <h1>Editor</h1>
     <p>Your name: {userName}</p>
+    <button onClick={() => setMode("addShape")}>Add Shape</button>
     <DocumentCanvas drawer={drawer} version={version} width={800} height={600} listener={listener} />  
     </>
   )

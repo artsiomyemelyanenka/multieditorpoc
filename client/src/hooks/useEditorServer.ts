@@ -29,14 +29,16 @@ export function useEditorServer(userName: string) {
                 setVersion(canvasControllerRef.current!.getVersion());
             });
             socket.on('overlays', (overlays: Overlay[]) => {
-                canvasControllerRef.current!.updateOverlays(overlays as Overlay[]);
+                const notMe = overlays.filter((overlay) => overlay.userName !== userName); // TODO AY, should be on the server
+                canvasControllerRef.current!.updateOverlays(notMe as Overlay[]);
                 setVersion(canvasControllerRef.current!.getVersion());
             });
         }
 
         canvasControllerRef.current = new CanvasController(
             new ServerConnector(socket),
-            userName
+            userName,
+            setVersion
         );
 
         return () => {
@@ -52,5 +54,11 @@ export function useEditorServer(userName: string) {
         }
     }
 
-    return { drawer, version, listener: canvasControllerRef.current || null };
+    function setMode(mode: "default" | "addShape") {
+        if (canvasControllerRef.current) {
+            canvasControllerRef.current.setMode(mode);
+        }
+    }
+
+    return { drawer, version, listener: canvasControllerRef.current || null, setMode } 
 }

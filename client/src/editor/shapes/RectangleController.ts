@@ -19,7 +19,7 @@ export class RectangleController implements IShapeController {
 
     public draw(ctx: CanvasRenderingContext2D): void {
         if (!this.rectangle) return;
-        ctx.fillStyle = 'blue';
+        ctx.fillStyle = '#646cff';
         ctx.fillRect(this.rectangle.x, this.rectangle.y, this.rectangle.width, this.rectangle.height);
     }
 }

@@ -5,12 +5,9 @@ import { AddShapeMode } from "./modes/AddShape";
 import { DefaultMode } from "./modes/DefaultMode";
 import type { EditModeListener, EditModeResult } from "./modes/EditModeListener";
 import type { ServerConnector } from "./ServerConnector";
-import type { IShapeController } from "./shapes/IShapeController";
-import { RectangleController } from "./shapes/RectangleController";
 
 export class CanvasController implements CanvasListener {
     private doc: EditingDocument | null = null;
-    private shapeControllers: IShapeController[] = [];
     private version: number;
     //private serverConnector: ServerConnector;
     userName: string;
@@ -60,15 +57,14 @@ export class CanvasController implements CanvasListener {
 
     public setDocument(doc: EditingDocument): void {
         this.doc = doc;
-        this.shapeControllers = doc.components.map((component) => {
-            return new RectangleController(component);
-        });
         this.version++;
     }
 
     public draw(ctx: CanvasRenderingContext2D): void {
-        this.shapeControllers.forEach((shapeController) => {
-            shapeController.draw(ctx);
+        this.doc?.components.forEach((component) => {
+            ctx.fillStyle = '#646cff';
+            ctx.fillRect(component.x, component.y, component.width, component.height);
+    
         });
         [...this.overlays, ...(this.localOverlays || [])].forEach((overlay) => {
             // in prod code, it will be a separate fn to draw each overlay type + smooth animation

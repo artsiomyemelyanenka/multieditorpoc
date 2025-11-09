@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { CanvasController } from "../editor/CanvasController";
 import type { EditingDocument } from "../model/EditingDocument";
 import { io, Socket } from "socket.io-client";
+import { ServerConnector } from "../editor/ServerConnector";
+import type { Overlay } from "../model/Overlay";
 
 //module-level singleton to prevent duplicate connections
 let socket: Socket | null = null;
@@ -19,18 +21,23 @@ export function useEditorServer(userName: string) {
                     token: userName
                 }
             });
+            socket.on('connect', () => {
+                console.log('connected to server');
+            });
+            socket.on('document', (doc: EditingDocument) => {
+                canvasControllerRef.current!.setDocument(doc);
+                setVersion(canvasControllerRef.current!.getVersion());
+            });
+            socket.on('overlays', (overlays: Overlay[]) => {
+                canvasControllerRef.current!.updateOverlays(overlays as Overlay[]);
+                setVersion(canvasControllerRef.current!.getVersion());
+            });
         }
 
-        canvasControllerRef.current = new CanvasController();
-        socket.on('connect', () => {
-            console.log('connected to server 2');
-        });
-        socket.on('document', (doc: EditingDocument) => {
-            console.log(`received document: ${doc}`);
-            canvasControllerRef.current!.setDocument(doc);
-            setVersion(canvasControllerRef.current!.getVersion());
-        });
-
+        canvasControllerRef.current = new CanvasController(
+            new ServerConnector(socket),
+            userName
+        );
 
         return () => {
             // Don't disconnect here - let it persist across re-renders
@@ -45,5 +52,5 @@ export function useEditorServer(userName: string) {
         }
     }
 
-    return { drawer, version };
+    return { drawer, version, listener: canvasControllerRef.current || null };
 }

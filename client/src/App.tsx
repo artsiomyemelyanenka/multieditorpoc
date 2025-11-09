@@ -10,14 +10,14 @@ function App() {
     separator: '-',
     style: 'lowerCase'
   }), []);
-  const {drawer, version} = useEditorServer(userName);
+  const {drawer, version, listener} = useEditorServer(userName);
 
 
   return (
     <>
     <h1>Editor</h1>
     <p>Your name: {userName}</p>
-    <DocumentCanvas drawer={drawer} version={version} width={800} height={600} />  
+    <DocumentCanvas drawer={drawer} version={version} width={800} height={600} listener={listener} />  
     </>
   )
 }

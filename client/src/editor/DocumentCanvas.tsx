@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { CanvasListener } from './CanvasListener';
 
 
 interface DocumentCanvasProps {
@@ -6,10 +7,11 @@ interface DocumentCanvasProps {
   version: number;
   width?: number;
   height?: number;
+  listener: CanvasListener | null;
 }
 
 export function DocumentCanvas({ 
-  drawer, version,
+  drawer, listener, version,
   width = 800, 
   height = 600 
 }: DocumentCanvasProps) {
@@ -59,9 +61,33 @@ export function DocumentCanvas({
     // canvasControllerRef.current.draw(ctx);
   }, [version, drawer, width, height]);
 
+  // Handle mouse move events
+  function handleMouseMove(event: React.MouseEvent<HTMLCanvasElement>) {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (!listener) return;
+
+    const rect = canvas.getBoundingClientRect();
+    
+    // Calculate coordinates relative to canvas (logical coordinates)
+    // Since the context is scaled by DPI, we use the CSS size for coordinate conversion
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    
+    listener.onMouseMove(x, y);
+  }
+
+  // Handle mouse leave events
+  function handleMouseLeave() {
+    if (!listener) return;
+    listener.onMouseLeave();
+  }
+
   return (
     <canvas
       ref={canvasRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
       style={{
         border: '1px solid #ccc',
         display: 'block',

@@ -10,7 +10,7 @@ const port = 4000;
 const app = express();
 const server = createServer(app);
 const io = new Server(server);
-const editorOrchestrator = new EditorOrchestrator();
+const editorOrchestrator = new EditorOrchestrator(io);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Hello!' });
